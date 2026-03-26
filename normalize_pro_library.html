@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NormalizePro — Library Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Clash+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060610;
+  --surface: #0e0e1c;
+  --card: #13131f;
+  --card2: #181828;
+  --border: #1e1e35;
+  --border2: #2a2a4a;
+  --accent: #5b7fff;
+  --accent2: #ff6b9d;
+  --accent3: #4ef0c8;
+  --accent4: #ffc45e;
+  --accent5: #bf6fff;
+  --text: #e2e2f0;
+  --muted: #5858a0;
+  --muted2: #8080c0;
+  --mono: 'JetBrains Mono', monospace;
+  --display: 'Clash Display', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Animated background */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 20%, rgba(91,127,255,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 80% 80%, rgba(191,111,255,0.05) 0%, transparent 60%),
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  opacity: 1;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  position: relative; z-index: 1;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 48px 20px 100px;
+}
+
+/* ── HEADER ── */
+header { text-align: center; margin-bottom: 56px; }
+
+.logo-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--accent); background: rgba(91,127,255,0.08);
+  border: 1px solid rgba(91,127,255,0.25);
+  padding: 7px 18px; border-radius: 100px;
+  margin-bottom: 24px;
+}
+.logo-pill::before { content: '⬡'; font-size: 12px; }
+
+h1 {
+  font-family: var(--display);
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  font-weight: 700;
+  letter-spacing: -3px;
+  line-height: 0.95;
+  background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent5) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 14px;
+}
+
+.subtitle {
+  font-size: 12px; letter-spacing: 3px; color: var(--muted2);
+  text-transform: uppercase;
+}
+
+/* ── PRESET SECTION ── */
+.preset-banner {
+  background: linear-gradient(135deg, rgba(91,127,255,0.1), rgba(191,111,255,0.08));
+  border: 1px solid rgba(91,127,255,0.25);
+  border-radius: 16px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.preset-banner::before {
+  content: '📚';
+  position: absolute; right: 24px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 64px; opacity: 0.15;
+}
+.preset-banner h2 {
+  font-family: var(--display);
+  font-size: 1.4rem; font-weight: 600;
+  color: var(--accent); margin-bottom: 6px;
+}
+.preset-banner p {
+  font-size: 11px; color: var(--muted2); line-height: 1.7; max-width: 500px;
+}
+.btn-preset {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 16px;
+  padding: 11px 24px;
+  background: rgba(91,127,255,0.15);
+  border: 1px solid rgba(91,127,255,0.4);
+  border-radius: 8px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600; letter-spacing: 1px; cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+.btn-preset:hover {
+  background: rgba(91,127,255,0.25);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(91,127,255,0.2);
+}
+
+/* ── ATTRIBUTE PICKER ── */
+.attr-picker {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 32px;
+  margin-bottom: 20px;
+  transition: border-color 0.2s;
+}
+.attr-picker:hover { border-color: var(--border2); }
+
+.section-label {
+  font-size: 9px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border2); }
+
+/* attribute chips */
+.attr-chips {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  margin-bottom: 16px;
+}
+.attr-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  font-size: 12px; cursor: pointer;
+  transition: all 0.15s; user-select: none;
+  color: var(--muted2);
+}
+.attr-chip:hover { border-color: var(--accent); color: var(--text); }
+.attr-chip.selected {
+  background: rgba(91,127,255,0.12);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.attr-chip.pk-chip.selected {
+  background: rgba(255,196,94,0.12);
+  border-color: var(--accent4);
+  color: var(--accent4);
+}
+.chip-check { font-size: 10px; }
+
+.picker-actions {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+}
+.picker-hint { font-size: 11px; color: var(--muted); flex: 1; min-width: 200px; }
+
+/* custom attr input */
+.custom-attr-row { display: flex; gap: 10px; margin-top: 14px; }
+.custom-attr-row input {
+  flex: 1;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 8px; color: var(--text);
+  font-family: var(--mono); font-size: 12px;
+  padding: 10px 14px; outline: none;
+  transition: border-color 0.2s;
+}
+.custom-attr-row input:focus { border-color: var(--accent); }
+.btn-add-attr {
+  padding: 10px 18px;
+  background: rgba(78,240,200,0.1); border: 1px solid rgba(78,240,200,0.3);
+  border-radius: 8px; color: var(--accent3);
+  font-family: var(--mono); font-size: 12px; cursor: pointer;
+  transition: all 0.15s; white-space: nowrap;
+}
+.btn-add-attr:hover { background: rgba(78,240,200,0.2); }
+
+/* PK selector area */
+.pk-area {
+  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+}
+.pk-label { font-size: 9px; letter-spacing: 3px; color: var(--accent4); text-transform: uppercase; margin-bottom: 12px; }
+.pk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pk-chip-small {
+  padding: 7px 14px;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 6px; font-size: 11px; cursor: pointer;
+  color: var(--muted2); transition: all 0.15s; user-select: none;
+}
+.pk-chip-small:hover { border-color: var(--accent4); color: var(--text); }
+.pk-chip-small.selected {
+  background: rgba(255,196,94,0.12);
+  border-color: var(--accent4); color: var(--accent4);
+}
+
+/* ── FD INPUT ── */
+.fd-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 28px 32px; margin-bottom: 20px;
+}
+.fd-rows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.fd-row {
+  display: flex; align-items: center; gap: 10px;
+}
+.fd-lhs, .fd-rhs {
+  flex: 1; background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 8px; color: var(--text);
+  font-family: var(--mono); font-size: 12px;
+  padding: 10px 14px; outline: none;
+  transition: border-color 0.2s;
+}
+.fd-lhs:focus, .fd-rhs:focus { border-color: var(--accent); }
+.fd-arrow {
+  font-size: 18px; color: var(--accent2);
+  font-family: var(--display); font-weight: 700; flex-shrink: 0;
+}
+.btn-del-fd {
+  width: 32px; height: 32px;
+  background: rgba(255,107,157,0.1); border: 1px solid rgba(255,107,157,0.2);
+  border-radius: 6px; color: var(--accent2);
+  cursor: pointer; font-size: 14px; flex-shrink: 0;
+  transition: all 0.15s; display: flex; align-items: center; justify-content: center;
+}
+.btn-del-fd:hover { background: rgba(255,107,157,0.25); }
+.btn-add-fd {
+  padding: 9px 18px;
+  background: rgba(91,127,255,0.1); border: 1px dashed rgba(91,127,255,0.3);
+  border-radius: 8px; color: var(--accent);
+  font-family: var(--mono); font-size: 11px; cursor: pointer;
+  transition: all 0.15s; letter-spacing: 1px;
+}
+.btn-add-fd:hover { background: rgba(91,127,255,0.2); }
+
+/* MVD section */
+.mvd-section {
+  margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
+}
+.mvd-label {
+  font-size: 9px; letter-spacing: 3px; color: var(--accent5); text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.mvd-hint { font-size: 10px; color: var(--muted); margin-bottom: 10px; line-height: 1.6; }
+
+/* ── RUN BUTTON ── */
+.btn-run {
+  width: 100%; padding: 20px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent5) 100%);
+  border: none; border-radius: 12px;
+  color: #fff; font-family: var(--display);
+  font-size: 1.1rem; font-weight: 600; letter-spacing: 1px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.2s;
+  position: relative; overflow: hidden;
+}
+.btn-run::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+}
+.btn-run:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(91,127,255,0.45);
+}
+.btn-run:active { transform: translateY(0); }
+
+/* ── OUTPUT ── */
+#output-section { display: none; }
+
+.divider {
+  height: 1px; background: linear-gradient(90deg, transparent, var(--border2), transparent);
+  margin: 40px 0;
+}
+
+.output-banner {
+  background: var(--card); border: 1px solid var(--border2);
+  border-radius: 14px; padding: 24px 28px;
+  margin-bottom: 24px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: gap;
+}
+.output-title {
+  font-family: var(--display); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.5px;
+}
+
+.summary-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.s-pill {
+  font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+  padding: 5px 12px; border-radius: 100px;
+}
+.pill-ok  { background: rgba(78,240,200,0.12); color: var(--accent3); border: 1px solid rgba(78,240,200,0.3); }
+.pill-warn{ background: rgba(255,107,157,0.12); color: var(--accent2); border: 1px solid rgba(255,107,157,0.3); }
+.pill-na  { background: rgba(88,88,160,0.15);  color: var(--muted2);  border: 1px solid rgba(88,88,160,0.3); }
+
+/* ── STEP BLOCKS ── */
+.step-block {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; margin-bottom: 14px;
+  overflow: hidden;
+  animation: fadeUp 0.35s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.step-block.violation { border-color: rgba(255,107,157,0.25); }
+.step-block.satisfied { border-color: rgba(78,240,200,0.2); }
+
+.step-header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px 24px; cursor: pointer; user-select: none;
+  transition: background 0.15s;
+}
+.step-header:hover { background: rgba(255,255,255,0.02); }
+
+.step-num {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0;
+  font-family: var(--display);
+}
+.c1 { background: rgba(91,127,255,0.15); color: var(--accent); border: 1px solid rgba(91,127,255,0.35); }
+.c2 { background: rgba(255,107,157,0.15); color: var(--accent2); border: 1px solid rgba(255,107,157,0.35); }
+.c3 { background: rgba(78,240,200,0.15); color: var(--accent3); border: 1px solid rgba(78,240,200,0.35); }
+.c4 { background: rgba(255,196,94,0.15); color: var(--accent4); border: 1px solid rgba(255,196,94,0.35); }
+.c5 { background: rgba(191,111,255,0.15); color: var(--accent5); border: 1px solid rgba(191,111,255,0.35); }
+
+.step-title { flex: 1; font-size: 0.95rem; font-weight: 600; font-family: var(--display); }
+.step-desc { font-size: 10px; color: var(--muted2); margin-top: 2px; }
+
+.badge {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+  padding: 5px 12px; border-radius: 100px;
+}
+.b-ok   { background: rgba(78,240,200,0.12); color: var(--accent3); border: 1px solid rgba(78,240,200,0.3); }
+.b-warn { background: rgba(255,107,157,0.12); color: var(--accent2); border: 1px solid rgba(255,107,157,0.3); }
+.b-info { background: rgba(91,127,255,0.12); color: var(--accent); border: 1px solid rgba(91,127,255,0.3); }
+.b-na   { background: rgba(88,88,160,0.12); color: var(--muted2); border: 1px solid rgba(88,88,160,0.25); }
+
+.chevron { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
+.chevron.open { transform: rotate(180deg); }
+
+.step-body {
+  border-top: 1px solid var(--border);
+  padding: 20px 24px 24px;
+}
+
+/* condition gate */
+.condition-gate {
+  background: rgba(255,196,94,0.06); border: 1px solid rgba(255,196,94,0.2);
+  border-radius: 10px; padding: 14px 18px; margin-bottom: 14px;
+  font-size: 11px; color: var(--accent4); line-height: 1.7;
+}
+.condition-gate b { color: #ffd580; }
+
+/* code / highlight blocks */
+.code-block {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 14px 18px;
+  font-size: 11px; line-height: 1.9; color: var(--text);
+  white-space: pre-wrap; margin: 10px 0;
+  border-left: 3px solid var(--accent);
+}
+.code-block.green { border-left-color: var(--accent3); }
+.code-block.red   { border-left-color: var(--accent2); }
+.code-block.gold  { border-left-color: var(--accent4); }
+.code-block.purple{ border-left-color: var(--accent5); }
+
+.prose {
+  font-size: 12px; color: var(--muted2); line-height: 1.8; margin: 8px 0;
+}
+.prose b, .prose strong { color: var(--text); }
+
+.ok-msg { font-size: 12px; color: var(--accent3); margin-top: 10px; }
+.warn-msg { font-size: 12px; color: var(--accent2); margin-top: 10px; }
+
+/* relation chips */
+.rel-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.rel-chip {
+  background: rgba(78,240,200,0.07); border: 1px solid rgba(78,240,200,0.25);
+  border-radius: 8px; padding: 10px 16px;
+  font-size: 12px; color: var(--accent3);
+}
+.rel-chip b { color: #7ffde0; }
+
+/* error box */
+.error-box {
+  background: rgba(255,107,157,0.1); border: 1px solid rgba(255,107,157,0.3);
+  border-radius: 10px; padding: 16px 20px;
+  color: var(--accent2); font-size: 12px; margin-bottom: 20px;
+}
+
+/* prereq banner */
+.prereq-ok {
+  background: rgba(78,240,200,0.07); border: 1px solid rgba(78,240,200,0.2);
+  border-radius: 8px; padding: 10px 16px; font-size: 11px; color: var(--accent3);
+  margin-bottom: 10px;
+}
+.prereq-fail {
+  background: rgba(255,107,157,0.07); border: 1px solid rgba(255,107,157,0.2);
+  border-radius: 8px; padding: 10px 16px; font-size: 11px; color: var(--accent2);
+  margin-bottom: 10px;
+}
+
+/* responsive */
+@media (max-width: 640px) {
+  .container { padding: 24px 14px 80px; }
+  .attr-picker, .fd-card, .preset-banner { padding: 20px 18px; }
+  h1 { letter-spacing: -1.5px; }
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<header>
+  <div class="logo-pill">DBMS Normalization Tool</div>
+  <h1>NormalizePro</h1>
+  <p class="subtitle">// 1NF → 2NF → 3NF → 4NF → BCNF &nbsp;|&nbsp; Library Management System</p>
+</header>
+
+<!-- PRESET BANNER -->
+<div class="preset-banner">
+  <h2>📚 Library Management System</h2>
+  <p>Load a pre-built unnormalized <b>Library schema</b> — a classic real-world example with partial dependencies, transitive dependencies, and multi-valued dependencies. Perfect for DBMS practicals.</p>
+  <button class="btn-preset" onclick="loadLibraryPreset()">⚡ Load Library Preset</button>
+</div>
+
+<!-- STEP 1: Attribute Picker -->
+<div class="attr-picker" id="attr-picker-card">
+  <div class="section-label">01 — Select Attributes</div>
+
+  <div class="prose" style="margin-bottom:14px;">Click to toggle attributes for your relation. <b>Selected</b> attributes will be included.</div>
+
+  <div class="attr-chips" id="attr-chips-container">
+    <!-- filled by JS -->
+  </div>
+
+  <!-- custom attr -->
+  <div class="custom-attr-row">
+    <input type="text" id="custom-attr-input" placeholder="Add custom attribute (e.g. AvailableCopies)" maxlength="30" onkeydown="if(event.key==='Enter')addCustomAttr()">
+    <button class="btn-add-attr" onclick="addCustomAttr()">＋ Add</button>
+  </div>
+
+  <!-- PK picker -->
+  <div class="pk-area">
+    <div class="pk-label">Primary Key (select one or more)</div>
+    <div class="pk-chips" id="pk-chips-container"></div>
+  </div>
+
+  <div class="picker-hint" style="margin-top:14px;">Selected: <span id="selected-count" style="color:var(--accent)">0</span> attributes &nbsp;|&nbsp; PK: <span id="pk-display" style="color:var(--accent4)">none</span></div>
+</div>
+
+<!-- STEP 2: FD Input -->
+<div class="fd-card">
+  <div class="section-label">02 — Functional Dependencies (FDs)</div>
+
+  <div class="fd-rows" id="fd-rows">
+    <!-- filled by JS -->
+  </div>
+  <button class="btn-add-fd" onclick="addFDRow()">＋ Add FD</button>
+
+  <div class="mvd-section">
+    <div class="mvd-label">Multi-Valued Dependencies (MVDs) — for 4NF</div>
+    <div class="mvd-hint">Enter MVDs for 4NF check. Format: A ↠ B,C (A multi-determines B and C). One per line.<br>Leave blank if none — 4NF will be skipped.</div>
+    <div class="fd-rows" id="mvd-rows">
+      <!-- filled by JS -->
+    </div>
+    <button class="btn-add-fd" onclick="addMVDRow()">＋ Add MVD</button>
+  </div>
+</div>
+
+<button class="btn-run" onclick="runNormalization()">⚡ Run Normalization Analysis</button>
+
+<!-- OUTPUT -->
+<div id="output-section">
+  <div class="divider"></div>
+  <div id="error-area"></div>
+  <div id="output-banner-area"></div>
+  <div id="steps-area"></div>
+</div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────
+let selectedAttrs = new Set();
+let selectedPK    = new Set();
+let allAttrDefs   = [];
+let openBlocks    = new Set();
+
+// ─────────────────────────────────────
+//  LIBRARY PRESET DATA
+// ─────────────────────────────────────
+const LIBRARY_ATTRS = [
+  { id: 'BookID',        label: 'BookID',        desc: 'Unique book identifier' },
+  { id: 'Title',         label: 'Title',          desc: 'Book title' },
+  { id: 'AuthorName',    label: 'AuthorName',     desc: 'Author name' },
+  { id: 'AuthorEmail',   label: 'AuthorEmail',    desc: 'Author email' },
+  { id: 'Genre',         label: 'Genre',          desc: 'Book genre' },
+  { id: 'PublisherID',   label: 'PublisherID',    desc: 'Publisher identifier' },
+  { id: 'PublisherName', label: 'PublisherName',  desc: 'Publisher name' },
+  { id: 'PublisherCity', label: 'PublisherCity',  desc: 'Publisher city' },
+  { id: 'MemberID',      label: 'MemberID',       desc: 'Member identifier' },
+  { id: 'MemberName',    label: 'MemberName',     desc: 'Member name' },
+  { id: 'MemberPhone',   label: 'MemberPhone',    desc: 'Member phone' },
+  { id: 'IssueDate',     label: 'IssueDate',      desc: 'Date book was issued' },
+  { id: 'DueDate',       label: 'DueDate',        desc: 'Return due date' },
+  { id: 'Fine',          label: 'Fine',           desc: 'Overdue fine amount' },
+  { id: 'ShelfID',       label: 'ShelfID',        desc: 'Shelf location ID' },
+];
+
+const LIBRARY_PRESET_SELECTED = ['BookID','Title','AuthorName','AuthorEmail','Genre','PublisherID','PublisherName','PublisherCity','MemberID','MemberName','MemberPhone','IssueDate','DueDate','Fine'];
+const LIBRARY_PRESET_PK       = ['BookID','MemberID'];
+const LIBRARY_PRESET_FDS = [
+  { lhs: 'BookID',                rhs: 'Title, Genre, PublisherID' },
+  { lhs: 'BookID',                rhs: 'AuthorName' },
+  { lhs: 'AuthorName',            rhs: 'AuthorEmail' },
+  { lhs: 'PublisherID',           rhs: 'PublisherName, PublisherCity' },
+  { lhs: 'MemberID',              rhs: 'MemberName, MemberPhone' },
+  { lhs: 'BookID, MemberID',      rhs: 'IssueDate, DueDate' },
+  { lhs: 'BookID, MemberID',      rhs: 'Fine' },
+];
+const LIBRARY_PRESET_MVDS = [
+  { lhs: 'BookID', rhs: 'AuthorName' },
+  { lhs: 'BookID', rhs: 'Genre' },
+];
+
+// ─────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────
+function init() {
+  allAttrDefs = [...LIBRARY_ATTRS];
+  renderAttrChips();
+  addFDRow(); addFDRow();
+  addMVDRow();
+}
+
+function loadLibraryPreset() {
+  // set selected
+  selectedAttrs = new Set(LIBRARY_PRESET_SELECTED);
+  selectedPK    = new Set(LIBRARY_PRESET_PK);
+  renderAttrChips();
+
+  // set FDs
+  document.getElementById('fd-rows').innerHTML = '';
+  for (const fd of LIBRARY_PRESET_FDS) addFDRow(fd.lhs, fd.rhs);
+
+  // set MVDs
+  document.getElementById('mvd-rows').innerHTML = '';
+  for (const mv of LIBRARY_PRESET_MVDS) addMVDRow(mv.lhs, mv.rhs);
+
+  // scroll to FD card
+  document.getElementById('fd-rows').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function renderAttrChips() {
+  const cont = document.getElementById('attr-chips-container');
+  const pkCont = document.getElementById('pk-chips-container');
+  cont.innerHTML = '';
+  pkCont.innerHTML = '';
+
+  for (const a of allAttrDefs) {
+    const sel = selectedAttrs.has(a.id);
+    const chip = document.createElement('div');
+    chip.className = 'attr-chip' + (sel ? ' selected' : '');
+    chip.innerHTML = `<span class="chip-check">${sel ? '✓' : '○'}</span> ${a.label}`;
+    chip.title = a.desc || '';
+    chip.onclick = () => toggleAttr(a.id);
+    cont.appendChild(chip);
+  }
+
+  // PK chips — only show selected attrs
+  for (const id of selectedAttrs) {
+    const pkSel = selectedPK.has(id);
+    const c = document.createElement('div');
+    c.className = 'pk-chip-small' + (pkSel ? ' selected' : '');
+    c.textContent = id;
+    c.onclick = () => togglePK(id);
+    pkCont.appendChild(c);
+  }
+
+  document.getElementById('selected-count').textContent = selectedAttrs.size;
+  document.getElementById('pk-display').textContent = selectedPK.size ? [...selectedPK].join(', ') : 'none';
+}
+
+function toggleAttr(id) {
+  if (selectedAttrs.has(id)) {
+    selectedAttrs.delete(id);
+    selectedPK.delete(id);
+  } else {
+    selectedAttrs.add(id);
+  }
+  renderAttrChips();
+}
+
+function togglePK(id) {
+  if (selectedPK.has(id)) selectedPK.delete(id);
+  else selectedPK.add(id);
+  renderAttrChips();
+}
+
+function addCustomAttr() {
+  const inp = document.getElementById('custom-attr-input');
+  const val = inp.value.trim().replace(/\s+/g,'_');
+  if (!val) return;
+  const id = val.toUpperCase();
+  if (!allAttrDefs.find(a => a.id === id)) {
+    allAttrDefs.push({ id, label: val });
+  }
+  selectedAttrs.add(id);
+  inp.value = '';
+  renderAttrChips();
+}
+
+let fdCount = 0;
+function addFDRow(lhs='', rhs='') {
+  const rows = document.getElementById('fd-rows');
+  const id = 'fd-' + (fdCount++);
+  const div = document.createElement('div');
+  div.className = 'fd-row'; div.id = id;
+  div.innerHTML = `
+    <input type="text" class="fd-lhs" placeholder="LHS (e.g. BookID)" value="${lhs}">
+    <span class="fd-arrow">→</span>
+    <input type="text" class="fd-rhs" placeholder="RHS (e.g. Title, Genre)" value="${rhs}">
+    <button class="btn-del-fd" onclick="document.getElementById('${id}').remove()">✕</button>`;
+  rows.appendChild(div);
+}
+
+let mvdCount = 0;
+function addMVDRow(lhs='', rhs='') {
+  const rows = document.getElementById('mvd-rows');
+  const id = 'mvd-' + (mvdCount++);
+  const div = document.createElement('div');
+  div.className = 'fd-row'; div.id = id;
+  div.innerHTML = `
+    <input type="text" class="fd-lhs" placeholder="LHS (e.g. BookID)" value="${lhs}">
+    <span class="fd-arrow" style="color:var(--accent5)">↠</span>
+    <input type="text" class="fd-rhs" placeholder="RHS (e.g. AuthorName)" value="${rhs}">
+    <button class="btn-del-fd" onclick="document.getElementById('${id}').remove()">✕</button>`;
+  rows.appendChild(div);
+}
+
+// ─────────────────────────────────────
+//  PARSERS
+// ─────────────────────────────────────
+function parseList(str) {
+  return str.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+}
+
+function getFDs() {
+  const rows = document.querySelectorAll('#fd-rows .fd-row');
+  const fds = [];
+  for (const row of rows) {
+    const lhs = parseList(row.querySelector('.fd-lhs').value);
+    const rhs = parseList(row.querySelector('.fd-rhs').value);
+    if (lhs.length && rhs.length) fds.push({ lhs, rhs });
+  }
+  return fds;
+}
+
+function getMVDs() {
+  const rows = document.querySelectorAll('#mvd-rows .fd-row');
+  const mvds = [];
+  for (const row of rows) {
+    const lhs = parseList(row.querySelector('.fd-lhs').value);
+    const rhs = parseList(row.querySelector('.fd-rhs').value);
+    if (lhs.length && rhs.length) mvds.push({ lhs, rhs });
+  }
+  return mvds;
+}
+
+// ─────────────────────────────────────
+//  CLOSURE
+// ─────────────────────────────────────
+function closure(attrSet, fds) {
+  let result = new Set(attrSet);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const fd of fds) {
+      if (fd.lhs.every(a => result.has(a))) {
+        for (const b of fd.rhs) {
+          if (!result.has(b)) { result.add(b); changed = true; }
+        }
+      }
+    }
+  }
+  return result;
+}
+
+function closureArr(attrs, fds) {
+  return [...closure(attrs, fds)].sort();
+}
+
+// ─────────────────────────────────────
+//  CANDIDATE KEYS
+// ─────────────────────────────────────
+function findCandidateKeys(allAttrs, fds) {
+  const keys = [];
+  const n = allAttrs.length;
+  const subsets = [];
+  for (let i = 1; i < (1 << n); i++) {
+    const sub = [];
+    for (let j = 0; j < n; j++) if (i & (1 << j)) sub.push(allAttrs[j]);
+    subsets.push(sub);
+  }
+  subsets.sort((a, b) => a.length - b.length);
+  for (const sub of subsets) {
+    const cl = closure(sub, fds);
+    if (allAttrs.every(a => cl.has(a))) {
+      const isSuperKey = keys.some(k => k.every(a => sub.includes(a)));
+      if (!isSuperKey) keys.push(sub);
+    }
+  }
+  return keys;
+}
+
+function isSuperkey(attrs, allAttrs, fds) {
+  const cl = closure(attrs, fds);
+  return allAttrs.every(a => cl.has(a));
+}
+
+// ─────────────────────────────────────
+//  2NF CHECK
+// ─────────────────────────────────────
+function check2NF(allAttrs, fds, ckeys) {
+  const primeSet = new Set(ckeys.flat());
+  const nonPrime = allAttrs.filter(a => !primeSet.has(a));
+  const partials = [];
+
+  for (const ck of ckeys) {
+    if (ck.length < 2) continue;
+    for (let mask = 1; mask < (1 << ck.length) - 1; mask++) {
+      const sub = ck.filter((_, j) => mask & (1 << j));
+      const cl = closure(sub, fds);
+      for (const np of nonPrime) {
+        if (cl.has(np) && !partials.find(p =>
+            p.sub.join(',') === sub.join(',') && p.np === np)) {
+          partials.push({ sub, np, ck });
+        }
+      }
+    }
+  }
+  return { ok: partials.length === 0, partials };
+}
+
+// ─────────────────────────────────────
+//  3NF CHECK
+// ─────────────────────────────────────
+function check3NF(allAttrs, fds, ckeys) {
+  const primeSet = new Set(ckeys.flat());
+  const nonPrime = allAttrs.filter(a => !primeSet.has(a));
+  const trans = [];
+
+  for (const fd of fds) {
+    const lhsAllNonPrime = fd.lhs.every(a => nonPrime.includes(a));
+    const rhsHasNonPrime = fd.rhs.some(a => nonPrime.includes(a));
+    const lhsIsSK = isSuperkey(fd.lhs, allAttrs, fds);
+    if (lhsAllNonPrime && rhsHasNonPrime && !lhsIsSK) {
+      trans.push(fd);
+    }
+  }
+  return { ok: trans.length === 0, trans };
+}
+
+// ─────────────────────────────────────
+//  BCNF CHECK
+// ─────────────────────────────────────
+function checkBCNF(allAttrs, fds, ckeys) {
+  const violations = [];
+  for (const fd of fds) {
+    const trivial = fd.rhs.every(a => fd.lhs.includes(a));
+    if (trivial) continue;
+    if (!isSuperkey(fd.lhs, allAttrs, fds)) {
+      violations.push(fd);
+    }
+  }
+  return { ok: violations.length === 0, violations };
+}
+
+// ─────────────────────────────────────
+//  4NF CHECK
+// ─────────────────────────────────────
+function check4NF(allAttrs, mvds, ckeys) {
+  if (!mvds.length) return { ok: true, skipped: true, violations: [] };
+  const violations = [];
+  for (const mvd of mvds) {
+    const lhsIsSK = isSuperkey(mvd.lhs, allAttrs, []);
+    if (!lhsIsSK) {
+      violations.push(mvd);
+    }
+  }
+  return { ok: violations.length === 0, skipped: false, violations };
+}
+
+// ─────────────────────────────────────
+//  DECOMPOSITION HELPERS
+// ─────────────────────────────────────
+function decompose2NF(allAttrs, fds, ckeys) {
+  const { partials } = check2NF(allAttrs, fds, ckeys);
+  const groups = {};
+  const coveredNP = new Set();
+  for (const p of partials) {
+    const key = p.sub.join(',');
+    if (!groups[key]) groups[key] = { sub: p.sub, nps: [] };
+    groups[key].nps.push(p.np);
+    coveredNP.add(p.np);
+  }
+  const rels = [];
+  let idx = 1;
+  const steps = [];
+  for (const k of Object.keys(groups)) {
+    const g = groups[k];
+    const attrs = [...new Set([...g.sub, ...g.nps])];
+    rels.push({ name: `R${idx}`, attrs });
+    steps.push(`Partial dep on {${g.sub.join(', ')}} → {${g.nps.join(', ')}}  →  R${idx}(${attrs.join(', ')})`);
+    idx++;
+  }
+  const primeSet = new Set(ckeys.flat());
+  const remaining = allAttrs.filter(a => primeSet.has(a) || !coveredNP.has(a));
+  rels.push({ name: `R${idx}`, attrs: remaining });
+  steps.push(`Remaining attributes  →  R${idx}(${remaining.join(', ')})`);
+  return { rels, steps };
+}
+
+function decompose3NF(allAttrs, fds, ckeys) {
+  const { trans } = check3NF(allAttrs, fds, ckeys);
+  const coveredRHS = new Set();
+  const rels = [];
+  const steps = [];
+  let idx = 1;
+  for (const td of trans) {
+    const attrs = [...new Set([...td.lhs, ...td.rhs])];
+    rels.push({ name: `R${idx}`, attrs });
+    steps.push(`Transitive: {${td.lhs.join(', ')}} → {${td.rhs.join(', ')}}  →  R${idx}(${attrs.join(', ')})`);
+    td.rhs.forEach(a => coveredRHS.add(a));
+    idx++;
+  }
+  const remaining = allAttrs.filter(a => !coveredRHS.has(a));
+  rels.push({ name: `R${idx}`, attrs: remaining });
+  steps.push(`Remaining  →  R${idx}(${remaining.join(', ')})`);
+  return { rels, steps };
+}
+
+function decomposeBCNF(allAttrs, fds, ckeys) {
+  const { violations } = checkBCNF(allAttrs, fds, ckeys);
+  const rels = [];
+  const steps = [];
+  let idx = 1;
+  for (const v of violations) {
+    const r1 = closureArr(v.lhs, fds).filter(a => allAttrs.includes(a));
+    const r2 = [...new Set([...v.lhs, ...allAttrs.filter(a => !r1.includes(a) || v.lhs.includes(a))])];
+    rels.push({ name: `R${idx}`, attrs: r1 });
+    steps.push(`Violation {${v.lhs.join(', ')}} → {${v.rhs.join(', ')}}  →  R${idx}(${r1.join(', ')})`);
+    idx++;
+    rels.push({ name: `R${idx}`, attrs: r2 });
+    steps.push(`Remaining  →  R${idx}(${r2.join(', ')})`);
+    idx++;
+  }
+  return { rels, steps };
+}
+
+function decompose4NF(allAttrs, mvds, ckeys) {
+  const { violations } = check4NF(allAttrs, mvds, ckeys);
+  const rels = [];
+  const steps = [];
+  let idx = 1;
+  for (const v of violations) {
+    const r1 = [...new Set([...v.lhs, ...v.rhs])];
+    const r2 = [...new Set([...v.lhs, ...allAttrs.filter(a => !v.rhs.includes(a))])];
+    rels.push({ name: `R${idx}`, attrs: r1 });
+    steps.push(`MVD violation {${v.lhs.join(', ')}} ↠ {${v.rhs.join(', ')}}  →  R${idx}(${r1.join(', ')})`);
+    idx++;
+    rels.push({ name: `R${idx}`, attrs: r2 });
+    steps.push(`Remaining  →  R${idx}(${r2.join(', ')})`);
+    idx++;
+  }
+  return { rels, steps };
+}
+
+// ─────────────────────────────────────
+//  UI HELPERS
+// ─────────────────────────────────────
+function toggleBlock(id) {
+  const body = document.getElementById('b-' + id);
+  const chev = document.getElementById('c-' + id);
+  if (openBlocks.has(id)) {
+    body.style.display = 'none';
+    chev.classList.remove('open');
+    openBlocks.delete(id);
+  } else {
+    body.style.display = 'block';
+    chev.classList.add('open');
+    openBlocks.add(id);
+  }
+}
+
+function step(id, colorClass, num, title, badge, bodyHTML, delay=0) {
+  const satClass = badge.cls === 'b-ok' ? 'satisfied' : badge.cls === 'b-warn' ? 'violation' : '';
+  return `
+  <div class="step-block ${satClass}" style="animation-delay:${delay}s">
+    <div class="step-header" onclick="toggleBlock(${id})">
+      <div class="step-num ${colorClass}">${num}</div>
+      <div style="flex:1">
+        <div class="step-title">${title}</div>
+      </div>
+      <span class="badge ${badge.cls}">${badge.text}</span>
+      <span class="chevron open" id="c-${id}">▾</span>
+    </div>
+    <div class="step-body" id="b-${id}">
+      ${bodyHTML}
+    </div>
+  </div>`;
+}
+
+function relChips(rels) {
+  return `<div class="rel-chips">${rels.map(r => `<div class="rel-chip"><b>${r.name}</b>( ${r.attrs.join(', ')} )</div>`).join('')}</div>`;
+}
+
+// ─────────────────────────────────────
+//  MAIN RUN
+// ─────────────────────────────────────
+function runNormalization() {
+  const attrs = [...selectedAttrs];
+  const pk    = [...selectedPK];
+  const fds   = getFDs();
+  const mvds  = getMVDs();
+
+  const errArea   = document.getElementById('error-area');
+  const stepsArea = document.getElementById('steps-area');
+  const bannerArea= document.getElementById('output-banner-area');
+  const outSec    = document.getElementById('output-section');
+  errArea.innerHTML = ''; stepsArea.innerHTML = ''; bannerArea.innerHTML = '';
+  openBlocks.clear();
+
+  // Validate
+  if (attrs.length < 2) {
+    errArea.innerHTML = `<div class="error-box">⚠ Please select at least 2 attributes.</div>`;
+    outSec.style.display = 'block'; return;
+  }
+  if (!pk.length) {
+    errArea.innerHTML = `<div class="error-box">⚠ Please select at least one Primary Key attribute.</div>`;
+    outSec.style.display = 'block'; return;
+  }
+  if (!fds.length) {
+    errArea.innerHTML = `<div class="error-box">⚠ Please enter at least one Functional Dependency.</div>`;
+    outSec.style.display = 'block'; return;
+  }
+
+  outSec.style.display = 'block';
+  let html = '';
+  let sid = 0;
+
+  const ckeys = findCandidateKeys(attrs, fds);
+  const primeSet = new Set(ckeys.flat());
+  const nonPrime = attrs.filter(a => !primeSet.has(a));
+
+  // ── Checks ──
+  const nf2  = check2NF(attrs, fds, ckeys);
+  const nf3  = check3NF(attrs, fds, ckeys);
+  const bcnf = checkBCNF(attrs, fds, ckeys);
+  const nf4  = check4NF(attrs, mvds, ckeys);
+
+  // Summary banner
+  const nf2Status  = nf2.ok  ? 'pill-ok'   : 'pill-warn';
+  const nf3Status  = nf3.ok  ? 'pill-ok'   : 'pill-warn';
+  const bcnfStatus = bcnf.ok ? 'pill-ok'   : 'pill-warn';
+  const nf4Status  = nf4.skipped ? 'pill-na' : (nf4.ok ? 'pill-ok' : 'pill-warn');
+
+  bannerArea.innerHTML = `
+  <div class="output-banner">
+    <div>
+      <div class="output-title">Normalization Report</div>
+      <div class="summary-pills" style="margin-top:10px">
+        <span class="s-pill pill-ok">1NF ✓</span>
+        <span class="s-pill ${nf2Status}">2NF ${nf2.ok ? '✓' : '✗'}</span>
+        <span class="s-pill ${nf3Status}">3NF ${nf3.ok ? '✓' : '✗'}</span>
+        <span class="s-pill ${nf4Status}">4NF ${nf4.skipped ? 'N/A' : (nf4.ok ? '✓' : '✗')}</span>
+        <span class="s-pill ${bcnfStatus}">BCNF ${bcnf.ok ? '✓' : '✗'}</span>
+      </div>
+    </div>
+  </div>`;
+
+  // ─── STEP 0: Schema ───
+  const fdList = fds.map(f => `  ${f.lhs.join(', ')} → ${f.rhs.join(', ')}`).join('\n');
+  html += step(sid++, 'c1', '00', 'Given Schema & Dependencies',
+    {cls:'b-info', text:'INPUT'},
+    `<div class="condition-gate">
+      <b>Relation:</b> R( ${attrs.join(', ')} )<br>
+      <b>Primary Key:</b> { ${pk.join(', ')} }<br>
+      <b>Total Attributes:</b> ${attrs.length}
+    </div>
+    <div class="prose">Functional Dependencies provided:</div>
+    <div class="code-block">${fdList}</div>
+    ${mvds.length ? `<div class="prose" style="margin-top:10px">Multi-Valued Dependencies (MVDs):</div>
+    <div class="code-block purple">${mvds.map(m => `  ${m.lhs.join(', ')} ↠ ${m.rhs.join(', ')}`).join('\n')}</div>` : ''}`,
+    0.05 * sid);
+
+  // ─── STEP 1: Candidate Keys ───
+  let ckDetail = '';
+  for (const ck of ckeys) {
+    const cl = closureArr(ck, fds);
+    ckDetail += `  {${ck.join(', ')}}⁺ = {${cl.join(', ')}}\n`;
+  }
+  html += step(sid++, 'c1', '01', 'Candidate Keys & Closure',
+    {cls:'b-info', text:'ANALYSIS'},
+    `<div class="prose">Testing all minimal subsets that functionally determine <b>all</b> attributes:</div>
+    <div class="code-block">${ckDetail.trim()}</div>
+    <div class="prose"><b>Candidate Keys:</b> ${ckeys.map(k => '{'+k.join(', ')+'}').join('  |  ')}</div>
+    <div class="prose" style="margin-top:8px">
+      <b>Prime attributes</b> (in some candidate key): ${[...primeSet].join(', ') || 'none'}<br>
+      <b>Non-prime attributes:</b> ${nonPrime.join(', ') || 'none'}
+    </div>`,
+    0.05 * sid);
+
+  // ─── STEP 2: 1NF ───
+  html += step(sid++, 'c3', '1NF', 'First Normal Form',
+    {cls:'b-ok', text:'SATISFIED'},
+    `<div class="condition-gate">
+      <b>Conditions for 1NF:</b><br>
+      ✓ Each column contains only atomic (single, indivisible) values<br>
+      ✓ Each column contains values of the same type<br>
+      ✓ Each row is uniquely identifiable<br>
+      ✓ No repeating groups or arrays in any column
+    </div>
+    <div class="prose">
+      The relation <b>R(${attrs.join(', ')})</b> is assumed to have atomic values in all columns.<br>
+      Since no composite or multi-valued columns exist in our schema definition, <b>1NF is satisfied</b>.
+    </div>
+    <p class="ok-msg">✅ Relation R is in 1NF. No decomposition needed.</p>`,
+    0.05 * sid);
+
+  // ─── STEP 3: 2NF ───
+  // Prerequisite: must be in 1NF (always true here)
+  // Condition: no partial dependencies
+  let body2nf = `
+    <div class="prereq-ok">✓ Prerequisite met: Relation is in 1NF.</div>
+    <div class="condition-gate">
+      <b>Conditions for 2NF (must be in 1NF, PLUS):</b><br>
+      ✓ No non-prime attribute is functionally dependent on a <b>proper subset</b> of any candidate key<br>
+      ✗ Violation = a non-prime attribute determined by part of a composite candidate key (partial dependency)
+    </div>`;
+
+  if (nf2.ok) {
+    body2nf += `
+    <div class="prose">No partial functional dependencies found. Every non-prime attribute depends on the <b>entire</b> candidate key.</div>
+    <p class="ok-msg">✅ Relation R is in 2NF. No decomposition needed.</p>`;
+  } else {
+    body2nf += `<div class="prose">Partial dependencies detected:</div>
+    <div class="code-block red">${nf2.partials.map(p =>
+      `  {${p.sub.join(', ')}} → ${p.np}   (partial dep on candidate key {${p.ck.join(', ')}})`
+    ).join('\n')}</div>`;
+
+    const d2 = decompose2NF(attrs, fds, ckeys);
+    body2nf += `<div class="prose" style="margin-top:10px"><b>Decomposition steps:</b></div>
+    <div class="code-block red">${d2.steps.join('\n')}</div>
+    <div class="prose">Resulting relations after 2NF decomposition:</div>
+    ${relChips(d2.rels)}`;
+  }
+
+  html += step(sid++, 'c2', '2NF', 'Second Normal Form',
+    nf2.ok ? {cls:'b-ok', text:'SATISFIED'} : {cls:'b-warn', text:'VIOLATED'},
+    body2nf, 0.05 * sid);
+
+  // ─── STEP 4: 3NF ───
+  let body3nf = '';
+  if (!nf2.ok) {
+    body3nf = `<div class="prereq-fail">⚠ Prerequisite not fully met: Relation has partial dependencies (2NF violated).<br>
+    Shown below is the 3NF check on the <b>original</b> relation. In practice, first decompose to 2NF, then check each resulting relation for 3NF.</div>`;
+  } else {
+    body3nf = `<div class="prereq-ok">✓ Prerequisite met: Relation is in 2NF.</div>`;
+  }
+
+  body3nf += `<div class="condition-gate">
+    <b>Conditions for 3NF (must be in 2NF, PLUS):</b><br>
+    ✓ No non-prime attribute is transitively dependent on the primary key via another non-prime attribute<br>
+    ✗ Violation = a non-prime attribute determines another non-prime attribute (transitive dependency)
+  </div>`;
+
+  if (nf3.ok) {
+    body3nf += `<div class="prose">No transitive functional dependencies found. No non-prime attribute determines another non-prime attribute.</div>
+    <p class="ok-msg">✅ Relation R is in 3NF. No decomposition needed.</p>`;
+  } else {
+    body3nf += `<div class="prose">Transitive dependencies detected:</div>
+    <div class="code-block red">${nf3.trans.map(t =>
+      `  {${t.lhs.join(', ')}} → {${t.rhs.join(', ')}}   (non-prime → non-prime)`
+    ).join('\n')}</div>`;
+    const d3 = decompose3NF(attrs, fds, ckeys);
+    body3nf += `<div class="prose" style="margin-top:10px"><b>Decomposition steps:</b></div>
+    <div class="code-block gold">${d3.steps.join('\n')}</div>
+    <div class="prose">Resulting relations:</div>
+    ${relChips(d3.rels)}`;
+  }
+
+  html += step(sid++, 'c4', '3NF', 'Third Normal Form',
+    nf3.ok ? {cls:'b-ok', text:'SATISFIED'} : {cls:'b-warn', text:'VIOLATED'},
+    body3nf, 0.05 * sid);
+
+  // ─── STEP 5: 4NF ───
+  let body4nf = '';
+  if (nf4.skipped) {
+    body4nf = `<div class="condition-gate">
+      <b>Conditions for 4NF (must be in BCNF, PLUS):</b><br>
+      ✓ For every non-trivial Multi-Valued Dependency (MVD) X ↠ Y, X must be a superkey<br>
+      ✗ Violation = a non-superkey attribute multi-determines another independent set of attributes
+    </div>
+    <div class="prose">No Multi-Valued Dependencies (MVDs) were entered. <b>4NF check is skipped.</b></div>
+    <p class="ok-msg" style="color:var(--muted2)">— 4NF: N/A (no MVDs provided). Add MVDs in the input section to check this.</p>`;
+  } else {
+    const prereqOk = nf2.ok && nf3.ok && bcnf.ok;
+    if (!prereqOk) {
+      body4nf = `<div class="prereq-fail">⚠ Note: 4NF requires the relation to first be in BCNF. Since BCNF is ${bcnf.ok ? 'satisfied' : 'violated'}, check this after achieving BCNF.</div>`;
+    } else {
+      body4nf = `<div class="prereq-ok">✓ Prerequisite met: Relation is in BCNF.</div>`;
+    }
+
+    body4nf += `<div class="condition-gate">
+      <b>Conditions for 4NF (must be in BCNF, PLUS):</b><br>
+      ✓ For every non-trivial MVD X ↠ Y, X must be a superkey<br>
+      ✗ Violation = independent multi-valued facts stored in the same relation
+    </div>`;
+
+    if (nf4.ok) {
+      body4nf += `<div class="prose">All MVD determinants are superkeys. No 4NF violations.</div>
+      <p class="ok-msg">✅ Relation R is in 4NF. No decomposition needed.</p>`;
+    } else {
+      body4nf += `<div class="prose">4NF violations (MVD determinant is not a superkey):</div>
+      <div class="code-block purple">${nf4.violations.map(v =>
+        `  {${v.lhs.join(', ')}} ↠ {${v.rhs.join(', ')}}   (not a superkey)`
+      ).join('\n')}</div>`;
+      const d4 = decompose4NF(attrs, mvds, ckeys);
+      body4nf += `<div class="prose" style="margin-top:10px"><b>Decomposition steps:</b></div>
+      <div class="code-block purple">${d4.steps.join('\n')}</div>
+      <div class="prose">Resulting relations:</div>
+      ${relChips(d4.rels)}`;
+    }
+  }
+
+  html += step(sid++, 'c5', '4NF', 'Fourth Normal Form',
+    nf4.skipped ? {cls:'b-na', text:'SKIPPED'} :
+    nf4.ok ? {cls:'b-ok', text:'SATISFIED'} : {cls:'b-warn', text:'VIOLATED'},
+    body4nf, 0.05 * sid);
+
+  // ─── STEP 6: BCNF ───
+  let bodyBcnf = '';
+  if (!nf3.ok) {
+    bodyBcnf = `<div class="prereq-fail">⚠ Note: BCNF is a stricter form than 3NF. Since 3NF is violated, BCNF will also be violated. Resolve 3NF first.</div>`;
+  } else {
+    bodyBcnf = `<div class="prereq-ok">✓ Prerequisite met: Relation is in 3NF.</div>`;
+  }
+
+  bodyBcnf += `<div class="condition-gate">
+    <b>Conditions for BCNF (must be in 3NF, PLUS):</b><br>
+    ✓ For every non-trivial FD X → Y, X must be a <b>superkey</b><br>
+    ✗ Violation = a determinant in any FD is NOT a superkey (stricter than 3NF — even prime attributes must not cause violations)
+  </div>`;
+
+  if (bcnf.ok) {
+    bodyBcnf += `<div class="prose">All FD determinants are superkeys. No BCNF violations.</div>
+    <p class="ok-msg">✅ Relation R is in BCNF. No decomposition needed.</p>`;
+  } else {
+    bodyBcnf += `<div class="prose">BCNF violations found:</div>
+    <div class="code-block red">${bcnf.violations.map(v =>
+      `  {${v.lhs.join(', ')}} → {${v.rhs.join(', ')}}   ({${v.lhs.join(', ')}} is NOT a superkey)`
+    ).join('\n')}</div>`;
+    const db = decomposeBCNF(attrs, fds, ckeys);
+    bodyBcnf += `<div class="prose" style="margin-top:10px"><b>Decomposition steps:</b></div>
+    <div class="code-block red">${db.steps.join('\n')}</div>
+    <div class="prose">Resulting relations:</div>
+    ${relChips(db.rels)}`;
+  }
+
+  html += step(sid++, 'c2', 'BCNF', 'Boyce-Codd Normal Form',
+    bcnf.ok ? {cls:'b-ok', text:'SATISFIED'} : {cls:'b-warn', text:'VIOLATED'},
+    bodyBcnf, 0.05 * sid);
+
+  // ─── Final summary card ───
+  html += `
+  <div class="divider"></div>
+  <div class="attr-picker">
+    <div class="section-label">Final Summary</div>
+    <div class="prose" style="margin-bottom:14px">Normalization status of relation <b>R(${attrs.join(', ')})</b> with Primary Key <b>{${pk.join(', ')}}</b>:</div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap:12px">
+      ${['1NF','2NF','3NF','4NF','BCNF'].map((nf, i) => {
+        let st, color;
+        if (nf === '1NF') { st = '✅ Satisfied'; color = 'var(--accent3)'; }
+        else if (nf === '2NF') { st = nf2.ok ? '✅ Satisfied' : '⚠️ Violated'; color = nf2.ok ? 'var(--accent3)' : 'var(--accent2)'; }
+        else if (nf === '3NF') { st = nf3.ok ? '✅ Satisfied' : '⚠️ Violated'; color = nf3.ok ? 'var(--accent3)' : 'var(--accent2)'; }
+        else if (nf === '4NF') { st = nf4.skipped ? '— N/A' : (nf4.ok ? '✅ Satisfied' : '⚠️ Violated'); color = nf4.skipped ? 'var(--muted2)' : (nf4.ok ? 'var(--accent3)' : 'var(--accent2)'); }
+        else { st = bcnf.ok ? '✅ Satisfied' : '⚠️ Violated'; color = bcnf.ok ? 'var(--accent3)' : 'var(--accent2)'; }
+        return `<div style="background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:16px;text-align:center">
+          <div style="font-size:9px;letter-spacing:3px;color:var(--muted2);text-transform:uppercase;margin-bottom:8px">${nf}</div>
+          <div style="font-size:13px;color:${color};font-weight:600">${st}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+
+  stepsArea.innerHTML = html;
+  for (let i = 0; i < sid; i++) openBlocks.add(i);
+  document.getElementById('output-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+// INIT
+init();
+</script>
+</body>
+</html>
